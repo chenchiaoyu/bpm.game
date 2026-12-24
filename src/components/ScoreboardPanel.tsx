@@ -3,7 +3,6 @@ import {
   ArrowDownUp,
   Award,
   Minus,
-  Plus,
   RotateCcw,
   Trash2,
   Trophy,
@@ -22,6 +21,7 @@ export const MAX_PLAYERS = 20;
 interface ScoreboardPanelProps {
   open: boolean;
   players: Player[];
+  basePoints: number;
   onClose: () => void;
   onAddPlayers: (rawInput: string) => void;
   onAdjustScore: (id: string, delta: number) => void;
@@ -59,6 +59,7 @@ function rankBadge(rank: number): string {
 export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
   open,
   players,
+  basePoints,
   onClose,
   onAddPlayers,
   onAdjustScore,
@@ -68,6 +69,7 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
   onClearPlayers,
   onOpenPodium,
 }) => {
+  const xmasBonusPoints = basePoints + 1;
   const [nameInput, setNameInput] = useState('');
   const [editMode, setEditMode] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'reset' | 'clear' | null>(null);
@@ -143,6 +145,17 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
           </div>
         </div>
 
+        {/* Dynamic Round Scoring Rule Banner */}
+        <div className="shrink-0 px-3.5 py-2 border-b-2 border-[var(--border-ink)]/20 bg-[var(--bg-paper)] flex items-center justify-between gap-2 text-xs font-black">
+          <span className="text-[var(--ink)] tabular-nums">
+            本題 {basePoints} 字：答對{' '}
+            <span className="text-[var(--accent-primary)]">+{basePoints} 分</span>
+          </span>
+          <span className="text-[var(--accent-secondary)] tabular-nums whitespace-nowrap">
+            🎄 聖誕詞 +{xmasBonusPoints} 分
+          </span>
+        </div>
+
         {/* Add Friends Form */}
         <form
           onSubmit={handleSubmit}
@@ -215,7 +228,7 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
                 尚未加入參賽朋友
               </p>
               <p className="text-xs font-bold mt-1 leading-relaxed">
-                在上方輸入名字即可建立計分名單，最多支援 20 位朋友同樂，答對隨時點擊 +1 計分！
+                在上方輸入名字即可建立計分名單（最多 20 位）。依題目字數給 {basePoints} 分，答出聖誕相關詞彙直接點「🎄+{xmasBonusPoints}」額外加 1 分！
               </p>
             </div>
           ) : (
@@ -264,19 +277,20 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => handleScoreTap(player.id, -1)}
                         disabled={player.score <= 0}
                         aria-label={`${player.name} 扣 1 分`}
-                        className="riso-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                        title="扣 1 分（誤按修正）"
+                        className="riso-btn w-7 h-8 rounded-lg flex items-center justify-center shrink-0"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
 
                       <span
-                        className={`w-9 text-center font-black text-lg tabular-nums transition-transform duration-150 ${
+                        className={`w-8 text-center font-black text-lg tabular-nums transition-transform duration-150 ${
                           isPopped ? 'scale-125 text-[var(--accent-primary)]' : 'text-[var(--ink)]'
                         }`}
                       >
@@ -285,21 +299,22 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => handleScoreTap(player.id, 1)}
-                        aria-label={`${player.name} 加 1 分`}
-                        className="riso-btn riso-btn-primary w-9 h-8 rounded-lg font-black text-xs flex items-center justify-center shrink-0"
+                        onClick={() => handleScoreTap(player.id, basePoints)}
+                        aria-label={`${player.name} 一般答對加 ${basePoints} 分`}
+                        title={`一般答對（${basePoints} 字題）：+${basePoints} 分`}
+                        className="riso-btn riso-btn-primary h-8 px-2 rounded-lg font-black text-xs tabular-nums whitespace-nowrap shrink-0"
                       >
-                        <Plus className="w-4 h-4" />
+                        +{basePoints}
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => handleScoreTap(player.id, 2)}
-                        aria-label={`${player.name} 加 2 分`}
-                        title="加 2 分（精彩回答或高難度加碼）"
-                        className="riso-btn riso-btn-secondary h-8 px-2 rounded-lg font-black text-xs tabular-nums shrink-0"
+                        onClick={() => handleScoreTap(player.id, xmasBonusPoints)}
+                        aria-label={`${player.name} 聖誕相關答案加 ${xmasBonusPoints} 分`}
+                        title={`答出聖誕節相關詞彙：${basePoints} 分 + 聖誕加碼 1 分 = +${xmasBonusPoints} 分`}
+                        className="riso-btn riso-btn-secondary h-8 px-2 rounded-lg font-black text-xs tabular-nums whitespace-nowrap shrink-0"
                       >
-                        +2
+                        🎄+{xmasBonusPoints}
                       </button>
                     </div>
                   )}
@@ -372,7 +387,6 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
 interface LeaderboardModalProps {
   open: boolean;
   players: Player[];
-  isChristmas: boolean;
   onClose: () => void;
 }
 
@@ -382,7 +396,6 @@ interface LeaderboardModalProps {
 export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   open,
   players,
-  isChristmas,
   onClose,
 }) => {
   const sorted = useMemo(() => {
@@ -414,11 +427,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         className="animate-reveal riso-panel relative w-full max-w-4xl max-h-[88dvh] rounded-3xl flex flex-col overflow-hidden"
       >
         {/* Top festive stripe */}
-        <div
-          className={`h-4 w-full border-b-2 border-[var(--border-ink)] shrink-0 ${
-            isChristmas ? 'stripe-candy' : 'stripe-classic-blue'
-          }`}
-        />
+        <div className="h-4 w-full border-b-2 border-[var(--border-ink)] shrink-0 stripe-candy" />
 
         {/* Header */}
         <div className="shrink-0 px-6 py-4 flex items-center justify-between gap-3 border-b-2 border-[var(--border-ink)]/20">
@@ -426,7 +435,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
             <Trophy className="w-7 h-7 text-[var(--accent-gold)]" />
             <div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
-                {isChristmas ? '🎄 聖誕派對即時排行榜' : '🏆 現場即時排行榜'}
+                🎄 聖誕派對即時排行榜
               </h2>
               <p className="text-xs sm:text-sm font-bold text-[var(--ink-muted)]">
                 共 {players.length} 位參賽朋友

@@ -17,8 +17,9 @@ interface Snowflake {
 }
 
 /**
- * Lightweight full-screen Canvas gentle snowfall overlay.
- * Automatically respects prefers-reduced-motion and pauses cleanly when disabled.
+ * Ultra-subtle background Canvas snowfall overlay.
+ * Kept intentionally delicate and placed behind the main cards (z-10) so it never distracts
+ * from Bopomofo readability while preserving warm Christmas atmosphere.
  */
 export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -54,16 +55,17 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
     setupSize();
     window.addEventListener('resize', setupSize);
 
-    const count = Math.min(62, Math.max(30, Math.floor(width / 24)));
+    // Subtle, sparse, slow-drifting snow dust
+    const count = Math.min(26, Math.max(14, Math.floor(width / 58)));
     const flakes: Snowflake[] = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 2 + Math.random() * 4.2,
-      speedY: 0.45 + Math.random() * 0.95,
+      r: 1.1 + Math.random() * 1.8,
+      speedY: 0.22 + Math.random() * 0.42,
       driftPhase: Math.random() * Math.PI * 2,
-      driftSpeed: 0.008 + Math.random() * 0.015,
-      driftAmp: 0.3 + Math.random() * 0.65,
-      opacity: 0.35 + Math.random() * 0.5,
+      driftSpeed: 0.005 + Math.random() * 0.009,
+      driftAmp: 0.14 + Math.random() * 0.28,
+      opacity: 0.12 + Math.random() * 0.18,
     }));
 
     const draw = () => {
@@ -83,15 +85,14 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
 
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        // On cream light paper, subtle warm-frost white with delicate blue-slate rim reads cleanly
         if (darkMode) {
           ctx.fillStyle = `rgba(248, 244, 232, ${f.opacity})`;
           ctx.fill();
         } else {
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.92, f.opacity + 0.2)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.45, f.opacity + 0.14)})`;
           ctx.fill();
-          ctx.strokeStyle = `rgba(182, 198, 206, ${f.opacity * 0.6})`;
-          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = `rgba(176, 188, 192, ${f.opacity * 0.35})`;
+          ctx.lineWidth = 0.5;
           ctx.stroke();
         }
       }
@@ -113,7 +114,7 @@ export const SnowCanvas: React.FC<SnowCanvasProps> = ({ enabled, darkMode }) => 
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-30"
+      className="pointer-events-none fixed inset-0 z-10"
     />
   );
 };

@@ -1,6 +1,5 @@
 import React from 'react';
 import { SantaHatBadge } from './ChristmasDecorations';
-import type { ThemePack } from '../data/wordBanks';
 
 interface BopomofoCardProps {
   symbol: string;
@@ -8,7 +7,6 @@ interface BopomofoCardProps {
   total: number;
   compact: boolean;
   spinning: boolean;
-  themePack: ThemePack;
   darkMode: boolean;
   dealKey: string;
 }
@@ -24,20 +22,11 @@ export const BopomofoCard: React.FC<BopomofoCardProps> = ({
   total,
   compact,
   spinning,
-  themePack,
   darkMode,
   dealKey,
 }) => {
-  const isChristmas = themePack === 'christmas';
-
-  // Top stripe class alternates cleanly by card index
-  const stripeClass = isChristmas
-    ? index % 2 === 0
-      ? 'stripe-candy'
-      : 'stripe-pine-gold'
-    : index % 2 === 0
-      ? 'stripe-classic-blue'
-      : 'stripe-classic-ochre';
+  // Always preserve Christmas festive stripes & Santa hat aesthetic across all question banks
+  const stripeClass = index % 2 === 0 ? 'stripe-candy' : 'stripe-pine-gold';
 
   // Responsive card dimensions optimized for 2~6 cards on tablets, laptops, and 16:9 TVs
   const sizeClass = compact
@@ -76,15 +65,11 @@ export const BopomofoCard: React.FC<BopomofoCardProps> = ({
             ? 'text-5xl sm:text-6xl md:text-7xl lg:text-8xl'
             : 'text-4xl sm:text-6xl md:text-7xl lg:text-[5.25rem]';
 
-  // Alternate accent glyph ink on subtle editorial cards while preserving high WCAG contrast
+  // Alternate Christmas red and pine green ink while preserving high WCAG contrast
   const glyphColor =
-    isChristmas
-      ? index % 2 === 0
-        ? 'text-[var(--accent-primary)]'
-        : 'text-[var(--accent-secondary)]'
-      : index % 2 === 0
-        ? 'text-[var(--ink)]'
-        : 'text-[var(--accent-primary)]';
+    index % 2 === 0
+      ? 'text-[var(--accent-primary)]'
+      : 'text-[var(--accent-secondary)]';
 
   return (
     <div
@@ -94,8 +79,8 @@ export const BopomofoCard: React.FC<BopomofoCardProps> = ({
         spinning ? 'animate-slot-spin' : 'animate-card-deal'
       }`}
     >
-      {/* Cute Santa hat perched on top-left corner of first card in Christmas mode */}
-      {isChristmas && index === 0 && (
+      {/* Cute Santa hat perched on top-left corner of first card */}
+      {index === 0 && (
         <SantaHatBadge darkMode={darkMode} compact={compact} />
       )}
 

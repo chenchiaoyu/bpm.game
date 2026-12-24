@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Dices,
@@ -42,6 +43,7 @@ import {
   ScoreboardPanel,
   type Player,
 } from './components/ScoreboardPanel';
+import { GuideModal } from './components/GuideModal';
 import {
   playCardFlipSound,
   playHintSound,
@@ -122,8 +124,8 @@ function pickRandomInitials(count: number): string[] {
 }
 
 export default function App() {
-  // Theme & display settings
-  const [themePack, setThemePack] = useState<ThemePack>('christmas');
+  // Theme & display settings (always keeps festive Christmas visual design)
+  const [themePack, setThemePack] = useState<ThemePack>('party');
   const [darkMode, setDarkMode] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -133,7 +135,7 @@ export default function App() {
   const [level, setLevel] = useState<LevelKey>(1);
   const [orderMode, setOrderMode] = useState<OrderMode>('sequential');
   const [deckOrder, setDeckOrder] = useState<number[]>(() =>
-    buildSequentialDeck(getBankByTheme('christmas')[1].length)
+    buildSequentialDeck(getBankByTheme('party')[1].length)
   );
   const [deckCursor, setDeckCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -157,6 +159,17 @@ export default function App() {
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
   const [podiumOpen, setPodiumOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.location.hash === '#guide' : false
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setGuideOpen(window.location.hash === '#guide');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     try {
@@ -166,19 +179,20 @@ export default function App() {
     }
   }, [players]);
 
-  const isChristmas = themePack === 'christmas';
+  const isPartyBank = themePack === 'party';
+  const isCelebrityBank = themePack === 'celebrity';
   const isRandomMode = level === 'random';
 
-  // Sync theme attributes to <html> for Tailwind dark variant & CSS tokens
+  // Sync dark mode attribute to <html> (always preserves Christmas Risograph palette)
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.themePack = themePack;
+    root.dataset.themePack = 'christmas';
     if (darkMode) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-  }, [themePack, darkMode]);
+  }, [darkMode]);
 
   // Track fullscreen status changes
   useEffect(() => {
@@ -204,6 +218,9 @@ export default function App() {
   const activeInitials = isRandomMode
     ? randomInitials
     : currentQuestion?.initials ?? [];
+
+  // Score rule: 2 symbols = 2 pts, 3 = 3 pts, 4 = 4 pts, 5 = 5 pts, 6 = 6 pts (+1 for Christmas-related answer)
+  const basePoints = Math.max(2, activeInitials.length || 2);
 
   // Rebuild deck whenever theme, level, or order mode changes
   const resetDeckFor = useCallback(
@@ -359,13 +376,13 @@ export default function App() {
       const next = !prev;
       if (next) {
         setTimerRunning(false);
-        playRevealSound(soundEnabled, isChristmas);
+        playRevealSound(soundEnabled, true);
       } else {
         playSoftClickSound(soundEnabled);
       }
       return next;
     });
-  }, [isRandomMode, triggerRandomSpin, randomLength, soundEnabled, isChristmas]);
+  }, [isRandomMode, triggerRandomSpin, randomLength, soundEnabled]);
 
   const handleToggleHint = useCallback(() => {
     if (isRandomMode) return;
@@ -524,13 +541,38 @@ export default function App() {
     playPodiumFanfare(soundEnabled);
   }, [soundEnabled]);
 
+  const handleSetGuideOpen = useCallback(
+    (nextOpen: boolean) => {
+      setGuideOpen(nextOpen);
+      playSoftClickSound(soundEnabled);
+      try {
+        const cleanUrl = `${window.location.pathname}${window.location.search}`;
+        window.history.replaceState(
+          null,
+          '',
+          nextOpen ? `${cleanUrl}#guide` : cleanUrl
+        );
+      } catch {
+        // Ignore history API restrictions in sandboxed iframes
+      }
+    },
+    [soundEnabled]
+  );
+
   // Global keyboard & presentation clicker shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && podiumOpen) {
-        e.preventDefault();
-        setPodiumOpen(false);
-        return;
+      if (e.key === 'Escape') {
+        if (guideOpen) {
+          e.preventDefault();
+          handleSetGuideOpen(false);
+          return;
+        }
+        if (podiumOpen) {
+          e.preventDefault();
+          setPodiumOpen(false);
+          return;
+        }
       }
 
       const target = e.target as HTMLElement | null;
@@ -543,7 +585,13 @@ export default function App() {
         return;
       }
 
-      if (podiumOpen) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        handleSetGuideOpen(!guideOpen);
+        return;
+      }
+
+      if (podiumOpen || guideOpen) return;
 
       if (e.code === 'ArrowRight' || e.code === 'PageDown') {
         e.preventDefault();
@@ -580,6 +628,8 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     podiumOpen,
+    guideOpen,
+    handleSetGuideOpen,
     handleNext,
     handlePrev,
     handleToggleReveal,
@@ -604,30 +654,22 @@ export default function App() {
   return (
     <div className="riso-paper relative flex h-dvh w-screen overflow-hidden">
       {/* =====================================================================
-          CHRISTMAS SVG HAND-DRAWN DECORATIONS & SNOWFALL (CHRISTMAS MODE ONLY)
+          CHRISTMAS SVG HAND-DRAWN DECORATIONS & SUBTLE SNOWFALL (ALWAYS ON)
           ===================================================================== */}
-      {isChristmas && (
-        <>
-          <ChristmasLightsString darkMode={darkMode} />
-          <MistletoeCorner side="left" darkMode={darkMode} />
-          {!scoreboardOpen && <MistletoeCorner side="right" darkMode={darkMode} />}
-          <ChristmasTreeCorner darkMode={darkMode} />
-          {!scoreboardOpen && <CandyCaneGiftsCorner darkMode={darkMode} />}
-          <SnowCanvas enabled={snowEnabled} darkMode={darkMode} />
-        </>
-      )}
+      <ChristmasLightsString darkMode={darkMode} />
+      <MistletoeCorner side="left" darkMode={darkMode} />
+      {!scoreboardOpen && <MistletoeCorner side="right" darkMode={darkMode} />}
+      <ChristmasTreeCorner darkMode={darkMode} />
+      {!scoreboardOpen && <CandyCaneGiftsCorner darkMode={darkMode} />}
+      <SnowCanvas enabled={snowEnabled} darkMode={darkMode} />
 
       {/* LEFT / MAIN PRESENTATION COLUMN */}
       <div className="relative z-20 flex-1 min-w-0 flex flex-col h-full overflow-hidden">
         {/* ===================================================================
-            TOP HEADER BAR: BRAND, DUAL THEME SWITCH & HOST TOOLS
+            TOP HEADER BAR: BRAND, BANK SWITCH & HOST TOOLS
             =================================================================== */}
-        <header
-          className={`relative z-20 shrink-0 w-full px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 ${
-            isChristmas ? 'pt-8 sm:pt-9 pb-1.5' : 'pt-3 sm:pt-4 pb-1.5'
-          }`}
-        >
-        {/* Zone 1: Brand Title & Theme Bank Switcher */}
+        <header className="relative z-20 shrink-0 w-full px-3 sm:px-6 pt-8 sm:pt-9 pb-1.5 flex flex-wrap items-center justify-between gap-2">
+        {/* Zone 1: Brand Title & Question Bank Switcher */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2 shrink-0">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl font-black text-lg border-[2.5px] border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[2px_2px_0px_var(--shadow-ink)]">
@@ -638,33 +680,33 @@ export default function App() {
             </h1>
           </div>
 
-          {/* Dual Theme Switch */}
+          {/* Question Bank Switch: Merged Christmas+Classic vs Taiwan Celebrity */}
           <div
             role="group"
-            aria-label="題庫主題切換"
+            aria-label="題庫切換"
             className="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-ink)]"
           >
             <button
               type="button"
-              onClick={() => handleSelectTheme('christmas')}
+              onClick={() => handleSelectTheme('party')}
               className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                isChristmas
+                isPartyBank
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
-              🎄 聖誕祝福
+              🎄 聖誕經典綜合
             </button>
             <button
               type="button"
-              onClick={() => handleSelectTheme('classic')}
+              onClick={() => handleSelectTheme('celebrity')}
               className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                !isChristmas
+                isCelebrityBank
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
-              📚 經典題庫
+              🎤 台灣藝人
             </button>
           </div>
         </div>
@@ -746,24 +788,36 @@ export default function App() {
             )}
           </button>
 
-          {/* Snow Toggle (visible in Christmas mode) */}
-          {isChristmas && (
-            <button
-              type="button"
-              onClick={() => {
-                setSnowEnabled((v) => !v);
-                playSoftClickSound(soundEnabled);
-              }}
-              aria-pressed={snowEnabled}
-              title="開關飄雪特效"
-              className={`riso-btn h-9 px-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1 whitespace-nowrap shrink-0 ${
-                snowEnabled ? 'riso-btn-secondary' : ''
-              }`}
-            >
-              <Snowflake className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">飄雪</span>
-            </button>
-          )}
+          {/* Complete Guide & Links Page Button */}
+          <button
+            type="button"
+            onClick={() => handleSetGuideOpen(true)}
+            aria-pressed={guideOpen}
+            title="開啟完整玩法說明與網頁預覽連結 (快捷鍵 ?)"
+            className={`riso-btn h-9 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              guideOpen ? 'riso-btn-secondary' : ''
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>說明</span>
+          </button>
+
+          {/* Subtle Snow Toggle (always available with Christmas visual style) */}
+          <button
+            type="button"
+            onClick={() => {
+              setSnowEnabled((v) => !v);
+              playSoftClickSound(soundEnabled);
+            }}
+            aria-pressed={snowEnabled}
+            title="開關柔和飄雪背景"
+            className={`riso-btn h-9 px-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1 whitespace-nowrap shrink-0 ${
+              snowEnabled ? 'riso-btn-secondary' : ''
+            }`}
+          >
+            <Snowflake className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">飄雪</span>
+          </button>
 
           {/* Mute Toggle */}
           <button
@@ -883,7 +937,7 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center gap-2.5 text-sm sm:text-base font-bold text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-sm sm:text-base font-bold text-[var(--ink-muted)]">
               <span className="font-black text-[var(--ink)] tabular-nums">
                 第 {deckCursor + 1} / {currentQuestions.length} 題
               </span>
@@ -892,7 +946,9 @@ export default function App() {
                 {currentQuestion?.category}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{orderMode === 'shuffle' ? '隨機不重複' : '順序出題'}</span>
+              <span className="font-black text-[var(--accent-secondary)] tabular-nums">
+                答對 +{basePoints} 分（🎄聖誕相關 +{basePoints + 1}）
+              </span>
             </div>
           )}
         </div>
@@ -912,7 +968,6 @@ export default function App() {
               total={activeInitials.length}
               compact={revealed || (scoreboardOpen && activeInitials.length >= 5)}
               spinning={isSpinning}
-              themePack={themePack}
               darkMode={darkMode}
               dealKey={`${dealCounter}-${themePack}-${level}`}
             />
@@ -941,10 +996,10 @@ export default function App() {
               <p className="text-base sm:text-xl font-black text-[var(--ink)]">
                 {isSpinning
                   ? '正在隨機抽出注音聲符…'
-                  : '純隨機自由聯想！口頭說出聲符相符的繁體中文詞彙即得分'}
+                  : `純隨機自由聯想！答對 +${basePoints} 分，🎄聖誕相關詞彙 +${basePoints + 1} 分`}
               </p>
               <p className="text-xs sm:text-sm font-bold text-[var(--ink-muted)] mt-1">
-                按 Space / Enter 或點擊下方「重抽一組」啟動拉霸抽牌
+                按 Space / Enter 或點擊下方「重抽一組聲符」啟動拉霸抽牌
               </p>
             </div>
           ) : revealed && currentQuestion ? (
@@ -959,7 +1014,11 @@ export default function App() {
                   </span>
                 </div>
                 <span className="text-xs sm:text-sm font-bold text-[var(--ink-muted)]">
-                  現場創意詞彙只要聲符符合皆可給分
+                  {isCelebrityBank
+                    ? `藝人、樂團或符合聲符皆 +${basePoints} 分 · 🎄聖誕相關再 +1 分`
+                    : level === 2
+                      ? '三字詞合理詞彙、店家或人名皆 +3 分 · 🎄聖誕相關 +4 分'
+                      : `符合聲符即 +${basePoints} 分 · 🎄答出聖誕相關詞彙額外 +1 分`}
                 </span>
               </div>
 
@@ -985,7 +1044,7 @@ export default function App() {
                 現場口頭搶答中 · 主持人按 Space 或點擊「揭曉參考答案」
               </p>
               <p className="hidden md:block text-xs font-bold text-[var(--ink-muted)]/80 mt-1">
-                快捷鍵：← / → 換題 · Space 揭曉答案 · H 提示 · T 計時 · S 計分板 · F 全螢幕
+                快捷鍵：← / → 換題 · Space 揭曉答案 · H 提示 · T 計時 · S 計分板 · ? 說明 · F 全螢幕
               </p>
             </div>
           )}
@@ -1120,6 +1179,7 @@ export default function App() {
       <ScoreboardPanel
         open={scoreboardOpen}
         players={players}
+        basePoints={basePoints}
         onClose={() => {
           setScoreboardOpen(false);
           playSoftClickSound(soundEnabled);
@@ -1137,11 +1197,17 @@ export default function App() {
       <LeaderboardModal
         open={podiumOpen}
         players={players}
-        isChristmas={isChristmas}
         onClose={() => {
           setPodiumOpen(false);
           playSoftClickSound(soundEnabled);
         }}
+      />
+
+      {/* COMPLETE GUIDE & LIVE PREVIEW LINKS PAGE */}
+      <GuideModal
+        open={guideOpen}
+        isChristmas={true}
+        onClose={() => handleSetGuideOpen(false)}
       />
     </div>
   );
