@@ -107,7 +107,7 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
 
       <aside
         aria-label="現場派對計分板"
-        className="fixed top-0 right-0 bottom-0 z-40 w-[min(92vw,370px)] lg:static lg:z-20 lg:w-[340px] xl:w-[376px] lg:h-full shrink-0 flex flex-col bg-[var(--bg-card)] border-l-[3px] border-[var(--border-ink)] shadow-[-6px_0px_0px_var(--shadow-ink)] lg:shadow-none"
+        className="fixed top-0 right-0 bottom-0 z-40 w-[min(90vw,348px)] lg:static lg:z-20 lg:w-[316px] xl:w-[348px] lg:h-full shrink-0 flex flex-col bg-[var(--bg-card)] border-l-[3px] border-[var(--border-ink)] shadow-[-6px_0px_0px_var(--shadow-ink)] lg:shadow-none"
       >
         {/* Scoreboard Header */}
         <div className="shrink-0 px-4 pt-4 pb-3 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] flex items-center justify-between gap-2">

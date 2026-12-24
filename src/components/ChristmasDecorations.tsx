@@ -323,10 +323,10 @@ export const SantaHatBadge: React.FC<{ darkMode: boolean; compact?: boolean }> =
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute z-20 select-none transition-all duration-200 ${
+      className={`pointer-events-none absolute z-20 select-none transition-all duration-200 -rotate-16 ${
         compact
-          ? '-top-6 -left-5 w-12 sm:w-14 -rotate-16'
-          : '-top-8 sm:-top-10 -left-6 sm:-left-8 w-16 sm:w-20 md:w-24 -rotate-16'
+          ? '-top-[14%] -left-[10%] w-[34%] min-w-[44px] max-w-[78px]'
+          : '-top-[11%] -left-[10%] w-[34%] min-w-[60px] max-w-[140px]'
       }`}
     >
       <svg viewBox="0 0 110 90" className="w-full h-auto overflow-visible drop-shadow-[2px_2px_0px_rgba(28,35,32,0.45)]">
