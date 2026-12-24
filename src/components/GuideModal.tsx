@@ -280,39 +280,31 @@ export const GuideModal: React.FC<GuideModalProps> = ({
               </div>
               <div className="p-3.5 rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--bg-paper)]">
                 <div className="text-xs font-black text-[var(--accent-secondary)] mb-1">
-                  範例 2 · 台灣藝人題（3字題基本 +3 分）
+                  範例 2 · 4字題（基本 +4 分，聖誕詞 +5 分）
                 </div>
                 <div className="text-lg font-black tracking-widest mb-1">
-                  「ㄓ」「ㄐ」「ㄌ」
+                  「ㄓ」「ㄓ」「ㄋ」「ㄔ」
                 </div>
                 <p className="text-sm font-bold text-[var(--ink-muted)]">
-                  可答：周杰倫、張鈞甯、鍾佳伶… 藝人本名、藝名、樂團皆算分！
+                  可答：珍珠奶茶、專注奶茶、真正能吃… 創意答案只要聲符符合皆算分！
                 </p>
               </div>
             </div>
           </section>
 
-          {/* 3. THEME BANKS & LEVELS */}
+          {/* 3. WORD BANK & RANDOM MODE */}
           <section className="space-y-3">
             <div className="flex items-center gap-2">
               <Dices className="w-5 h-5 text-[var(--accent-secondary)]" />
-              <h3 className="text-lg font-black">二、兩大精選題庫（共 300 題）與純隨機拉霸</h3>
+              <h3 className="text-lg font-black">二、200 題聖誕經典綜合題庫與純隨機拉霸</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-bold">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-bold">
               <div className="p-3.5 rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--bg-paper)] space-y-1">
                 <div className="font-black text-base text-[var(--accent-primary)]">
                   🎄 聖誕經典綜合（200 題）
                 </div>
                 <p className="text-[var(--ink-muted)] leading-relaxed">
-                  將「聖誕祝福」與「經典生活日常」合併交錯出題，Lv.1～Lv.5 每層級多達 40 題！答出聖誕相關詞彙即可觸發額外 +1 分。
-                </p>
-              </div>
-              <div className="p-3.5 rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--bg-paper)] space-y-1">
-                <div className="font-black text-base text-[var(--accent-secondary)]">
-                  🎤 台灣藝人題庫（100 題）
-                </div>
-                <p className="text-[var(--ink-muted)] leading-relaxed">
-                  涵蓋台灣歌手、影星、主持人、獨立樂團、經典台綜與金曲歌詞，Lv.1～Lv.5 每層級各 20 題，3 字題更是明星本名大對決！
+                  將「聖誕祝福」與「台灣經典生活日常」合併交錯出題，Lv.1（2字）～ Lv.5（6字）每層級各 40 題，答出聖誕相關詞彙即可觸發額外 +1 分。
                 </p>
               </div>
               <div className="p-3.5 rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--bg-paper)] space-y-1">

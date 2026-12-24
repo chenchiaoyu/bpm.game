@@ -23,11 +23,10 @@ import {
   ListOrdered,
 } from 'lucide-react';
 import {
-  getBankByTheme,
   LEVEL_LABELS,
+  PARTY_BANK,
   RANDOM_INITIALS_POOL,
   type LevelKey,
-  type ThemePack,
 } from './data/wordBanks';
 import { BopomofoCard } from './components/BopomofoCard';
 import {
@@ -132,8 +131,7 @@ function pickRandomInitials(count: number): string[] {
 }
 
 export default function App() {
-  // Theme & display settings (always keeps festive Christmas visual design)
-  const [themePack, setThemePack] = useState<ThemePack>('party');
+  // Display settings (always keeps festive Christmas visual design)
   const [darkMode, setDarkMode] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -143,7 +141,7 @@ export default function App() {
   const [level, setLevel] = useState<LevelKey>(1);
   const [orderMode, setOrderMode] = useState<OrderMode>('sequential');
   const [deckOrder, setDeckOrder] = useState<number[]>(() =>
-    buildSequentialDeck(getBankByTheme('party')[1].length)
+    buildSequentialDeck(PARTY_BANK[1].length)
   );
   const [deckCursor, setDeckCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -187,8 +185,6 @@ export default function App() {
     }
   }, [players]);
 
-  const isPartyBank = themePack === 'party';
-  const isCelebrityBank = themePack === 'celebrity';
   const isRandomMode = level === 'random';
 
   // Sync dark mode attribute to <html> (always preserves Christmas Risograph palette)
@@ -214,8 +210,8 @@ export default function App() {
   // Current question list & item
   const currentQuestions = useMemo(() => {
     if (level === 'random') return [];
-    return getBankByTheme(themePack)[level];
-  }, [themePack, level]);
+    return PARTY_BANK[level];
+  }, [level]);
 
   const currentQuestion = useMemo(() => {
     if (level === 'random' || currentQuestions.length === 0) return null;
@@ -230,11 +226,11 @@ export default function App() {
   // Score rule: 2 symbols = 2 pts, 3 = 3 pts, 4 = 4 pts, 5 = 5 pts, 6 = 6 pts (+1 for Christmas-related answer)
   const basePoints = Math.max(2, activeInitials.length || 2);
 
-  // Rebuild deck whenever theme, level, or order mode changes
+  // Rebuild deck whenever level or order mode changes
   const resetDeckFor = useCallback(
-    (nextTheme: ThemePack, nextLevel: LevelKey, nextOrder: OrderMode) => {
+    (nextLevel: LevelKey, nextOrder: OrderMode) => {
       if (nextLevel === 'random') return;
-      const list = getBankByTheme(nextTheme)[nextLevel];
+      const list = PARTY_BANK[nextLevel];
       const nextDeck =
         nextOrder === 'shuffle'
           ? buildShuffledDeck(list.length)
@@ -384,6 +380,7 @@ export default function App() {
       const next = !prev;
       if (next) {
         setTimerRunning(false);
+        setHintVisible(false);
         playRevealSound(soundEnabled, true);
       } else {
         playSoftClickSound(soundEnabled);
@@ -397,6 +394,7 @@ export default function App() {
     setHintVisible((prev) => {
       const next = !prev;
       if (next) {
+        setRevealed(false);
         playHintSound(soundEnabled);
       } else {
         playSoftClickSound(soundEnabled);
@@ -436,16 +434,6 @@ export default function App() {
     }
   }, [soundEnabled]);
 
-  const handleSelectTheme = (nextTheme: ThemePack) => {
-    if (nextTheme === themePack) return;
-    setThemePack(nextTheme);
-    if (level !== 'random') {
-      resetDeckFor(nextTheme, level, orderMode);
-    }
-    resetTimer(timerDuration);
-    playCardFlipSound(soundEnabled);
-  };
-
   const handleSelectLevel = (nextLevel: LevelKey) => {
     if (nextLevel === level) return;
     setLevel(nextLevel);
@@ -455,7 +443,7 @@ export default function App() {
       setHintVisible(false);
       triggerRandomSpin(randomLength);
     } else {
-      resetDeckFor(themePack, nextLevel, orderMode);
+      resetDeckFor(nextLevel, orderMode);
       playCardFlipSound(soundEnabled);
     }
   };
@@ -465,7 +453,7 @@ export default function App() {
       orderMode === 'sequential' ? 'shuffle' : 'sequential';
     setOrderMode(nextOrder);
     if (level !== 'random') {
-      resetDeckFor(themePack, level, nextOrder);
+      resetDeckFor(level, nextOrder);
     }
     playSoftClickSound(soundEnabled);
   };
@@ -677,46 +665,14 @@ export default function App() {
             TOP HEADER BAR: BRAND, BANK SWITCH & HOST TOOLS
             =================================================================== */}
         <header className="relative z-20 shrink-0 w-full px-3 sm:px-6 pt-8 sm:pt-9 pb-1.5 flex flex-wrap items-center justify-between gap-2">
-        {/* Zone 1: Brand Title & Question Bank Switcher */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl font-black text-lg border-[2.5px] border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[2px_2px_0px_var(--shadow-ink)]">
-              注
-            </span>
-            <h1 className="font-black text-base sm:text-lg tracking-tight whitespace-nowrap">
-              注音聲符聯想挑戰
-            </h1>
-          </div>
-
-          {/* Question Bank Switch: Merged Christmas+Classic vs Taiwan Celebrity */}
-          <div
-            role="group"
-            aria-label="題庫切換"
-            className="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--bg-elevated)] border-2 border-[var(--border-ink)]"
-          >
-            <button
-              type="button"
-              onClick={() => handleSelectTheme('party')}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                isPartyBank
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              🎄 聖誕經典綜合
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectTheme('celebrity')}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                isCelebrityBank
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              🎤 台灣藝人
-            </button>
-          </div>
+        {/* Zone 1: Brand Title */}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl font-black text-lg border-[2.5px] border-[var(--border-ink)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[2px_2px_0px_var(--shadow-ink)]">
+            注
+          </span>
+          <h1 className="font-black text-base sm:text-lg tracking-tight whitespace-nowrap">
+            注音聲符聯想挑戰
+          </h1>
         </div>
 
         {/* Zone 2: Host Tools (Order, Timer, Snow, Sound, Theme, Fullscreen) */}
@@ -961,7 +917,7 @@ export default function App() {
         <section
           aria-label="注音聲符題目卡片"
           className={`w-full flex items-center justify-center transition-all duration-300 ${
-            revealed ? 'gap-2.5 sm:gap-4 py-0.5' : 'gap-3 sm:gap-5 md:gap-6 py-2'
+            revealed || hintVisible ? 'gap-2.5 sm:gap-4 py-0.5' : 'gap-3 sm:gap-5 md:gap-6 py-2'
           }`}
         >
           {activeInitials.map((sym, idx) => (
@@ -970,27 +926,19 @@ export default function App() {
               symbol={sym}
               index={idx}
               total={activeInitials.length}
-              compact={revealed || (scoreboardOpen && activeInitials.length >= 5)}
+              compact={
+                revealed ||
+                hintVisible ||
+                (scoreboardOpen && activeInitials.length >= 5)
+              }
               spinning={isSpinning}
               darkMode={darkMode}
-              dealKey={`${dealCounter}-${themePack}-${level}`}
+              dealKey={`${dealCounter}-${level}`}
             />
           ))}
         </section>
 
-        {/* COLLAPSIBLE HINT BANNER (Category & Hint only appear here when host reveals hint) */}
-        {!isRandomMode && hintVisible && currentQuestion && (
-          <div className="animate-reveal w-full max-w-3xl px-5 py-2.5 rounded-2xl border-2 border-dashed border-[var(--border-ink)] bg-[var(--bg-elevated)] text-center">
-            <span className="font-black text-[var(--accent-primary)] mr-1.5">
-              💡 聯想提示【{currentQuestion.category}】：
-            </span>
-            <span className="font-bold text-base sm:text-lg text-[var(--ink)]">
-              {currentQuestion.hint}
-            </span>
-          </div>
-        )}
-
-        {/* ANSWER REVEAL STAGE / VERBAL PLAY PROMPT */}
+        {/* ANSWER / MULTI-HINT REVEAL STAGE */}
         <section
           aria-live="polite"
           className="w-full max-w-5xl flex flex-col items-center justify-center"
@@ -1018,11 +966,9 @@ export default function App() {
                   </span>
                 </div>
                 <span className="text-xs sm:text-sm font-bold text-[var(--ink-muted)]">
-                  {isCelebrityBank
-                    ? `藝人、樂團或符合聲符皆 +${basePoints} 分 · 🎄聖誕相關再 +1 分`
-                    : level === 2
-                      ? '三字詞合理詞彙、店家或人名皆 +3 分 · 🎄聖誕相關 +4 分'
-                      : `符合聲符即 +${basePoints} 分 · 🎄答出聖誕相關詞彙額外 +1 分`}
+                  {level === 2
+                    ? '三字詞合理詞彙、店家或人名皆 +3 分 · 🎄聖誕相關 +4 分'
+                    : `符合聲符即 +${basePoints} 分 · 🎄答出聖誕相關詞彙額外 +1 分`}
                 </span>
               </div>
 
@@ -1042,16 +988,53 @@ export default function App() {
                 ))}
               </div>
             </div>
-          ) : (
-            <div className="text-center px-6 py-2.5">
-              <p className="text-base sm:text-lg font-black text-[var(--ink-muted)]">
-                現場口頭搶答中 · 主持人按 Space 或點擊「揭曉參考答案」
-              </p>
-              <p className="hidden md:block text-xs font-bold text-[var(--ink-muted)]/80 mt-1">
-                快捷鍵：← / → 換題 · Space 揭曉答案 · H 提示 · T 計時 · S 計分板 · ? 說明 · F 全螢幕
-              </p>
-            </div>
-          )}
+          ) : hintVisible && currentQuestion ? (
+            (() => {
+              const hintsList = currentQuestion.hints?.length
+                ? currentQuestion.hints
+                : [currentQuestion.hint];
+              return (
+                <div className="animate-reveal riso-panel w-full rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--bg-elevated)]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+                    <div className="flex items-baseline gap-2">
+                      <h2 className="font-black text-base sm:text-lg text-[var(--accent-primary)]">
+                        💡 聯想提示【{currentQuestion.category}】
+                      </h2>
+                      <span className="text-xs sm:text-sm font-black tabular-nums text-[var(--ink-muted)]">
+                        共 {hintsList.length} 個方向
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-[var(--ink-muted)]">
+                      每個提示皆對應不同聯想線索
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {hintsList.map((clue, idx) => {
+                      const isLastOdd =
+                        hintsList.length % 2 === 1 && idx === hintsList.length - 1;
+                      return (
+                        <div
+                          key={`${currentQuestion.id}-hint-${idx}`}
+                          style={{ animationDelay: `${idx * 35}ms` }}
+                          className={`animate-reveal flex items-start gap-2.5 px-3 sm:px-3.5 py-2 rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-card)] shadow-[2px_2px_0px_var(--shadow-ink)] ${
+                            isLastOdd ? 'sm:col-span-2' : ''
+                          }`}
+                        >
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[var(--accent-secondary)] text-[var(--accent-secondary-fg)] font-black text-xs tabular-nums shrink-0 mt-0.5">
+                            {idx + 1}
+                          </span>
+                          <span className="font-bold text-sm sm:text-base text-[var(--ink)] leading-snug">
+                            {clue}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()
+          ) : null}
         </section>
       </main>
 

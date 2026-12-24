@@ -1,8 +1,8 @@
 import { CHRISTMAS_BANK } from './christmasBank';
 import { CLASSIC_BANK } from './classicBank';
-import { CELEBRITY_BANK } from './celebrityBank';
+import { CHRISTMAS_HINTS } from './christmasHints';
+import { CLASSIC_HINTS } from './classicHints';
 
-export type ThemePack = 'party' | 'celebrity';
 export type LevelKey = 1 | 2 | 3 | 4 | 5 | 'random';
 
 export interface QuestionItem {
@@ -10,8 +10,9 @@ export interface QuestionItem {
   initials: string[];
   category: string;
   hint: string;
+  hints?: string[];
   answers: string[];
-  origin?: 'christmas' | 'classic' | 'celebrity';
+  origin?: 'christmas' | 'classic';
 }
 
 export type WordBankByLevel = Record<1 | 2 | 3 | 4 | 5, QuestionItem[]>;
@@ -57,10 +58,20 @@ function mergePartyBanks(
     // Interleave Christmas and Classic questions evenly for variety in both sequential and shuffle modes
     for (let i = 0; i < maxLen; i++) {
       if (i < xList.length) {
-        combined.push({ ...xList[i], origin: 'christmas' });
+        const item = xList[i];
+        combined.push({
+          ...item,
+          hints: CHRISTMAS_HINTS[item.id] ?? [item.hint],
+          origin: 'christmas',
+        });
       }
       if (i < cList.length) {
-        combined.push({ ...cList[i], origin: 'classic' });
+        const item = cList[i];
+        combined.push({
+          ...item,
+          hints: CLASSIC_HINTS[item.id] ?? [item.hint],
+          origin: 'classic',
+        });
       }
     }
     merged[lv] = combined;
@@ -74,9 +85,4 @@ export const PARTY_BANK: WordBankByLevel = mergePartyBanks(
   CLASSIC_BANK
 );
 
-export { CHRISTMAS_BANK, CLASSIC_BANK, CELEBRITY_BANK };
-
-export function getBankByTheme(theme: ThemePack): WordBankByLevel {
-  if (theme === 'celebrity') return CELEBRITY_BANK;
-  return PARTY_BANK;
-}
+export { CHRISTMAS_BANK, CLASSIC_BANK };
