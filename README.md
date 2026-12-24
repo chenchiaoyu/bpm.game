@@ -6,7 +6,7 @@
 
 ## 🌐 線上 Demo 體驗
 
-- **[點擊此處立即體驗線上網頁遊戲](https://chenchiaoyu.github.io/<您的專案名稱>/)**
+- **[點擊此處立即體驗線上網頁遊戲](https://chenchiaoyu.github.io/bpm**
 
 ---
 
