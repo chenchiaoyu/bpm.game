@@ -950,10 +950,6 @@ export default function App() {
                 第 {deckCursor + 1} / {currentQuestions.length} 題
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-black text-[var(--accent-primary)]">
-                {currentQuestion?.category}
-              </span>
-              <span aria-hidden="true">·</span>
               <span className="font-black text-[var(--accent-secondary)] tabular-nums">
                 答對 +{basePoints} 分（🎄聖誕相關 +{basePoints + 1}）
               </span>
@@ -982,11 +978,11 @@ export default function App() {
           ))}
         </section>
 
-        {/* COLLAPSIBLE HINT BANNER */}
+        {/* COLLAPSIBLE HINT BANNER (Category & Hint only appear here when host reveals hint) */}
         {!isRandomMode && hintVisible && currentQuestion && (
           <div className="animate-reveal w-full max-w-3xl px-5 py-2.5 rounded-2xl border-2 border-dashed border-[var(--border-ink)] bg-[var(--bg-elevated)] text-center">
             <span className="font-black text-[var(--accent-primary)] mr-1.5">
-              💡 聯想提示：
+              💡 聯想提示【{currentQuestion.category}】：
             </span>
             <span className="font-bold text-base sm:text-lg text-[var(--ink)]">
               {currentQuestion.hint}

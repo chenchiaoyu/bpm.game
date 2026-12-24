@@ -6,10 +6,7 @@
 
 ## 🌐 線上 Demo 體驗
 
-- **[點擊此處立即體驗線上網頁遊戲](https://ais-pre-3bx7bnqoazwwaqosutjxa6-578487684233.asia-northeast1.run.app)**
-- **[直接開啟完整玩法與規則說明頁](https://ais-pre-3bx7bnqoazwwaqosutjxa6-578487684233.asia-northeast1.run.app#guide)**
-
-> 💡 **啟用 GitHub Pages 後**：可將上方連結替換為您的專屬 GitHub Pages 網址 `https://<你的GitHub帳號>.github.io/<專案名稱>/`。
+- **[點擊此處立即體驗線上網頁遊戲](https://chenchiaoyu.github.io/<您的專案名稱>/)**
 
 ---
 
