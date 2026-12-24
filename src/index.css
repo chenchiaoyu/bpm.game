@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   TAIWAN EDITORIAL & RISOGRAPH THEME TOKENS
+   4 states: (christmas | classic) x (light paper | dark projection)
+   ============================================================================ */
+
+:root {
+  /* Default: Christmas Light Paper */
+  --bg-paper: #FAF5E9;
+  --bg-card: #FFFDF8;
+  --bg-elevated: #F1E9D6;
+  --bg-subtle: #E8DEC7;
+  --ink: #1C2320;
+  --ink-muted: #58645E;
+  --border-ink: #1C2320;
+  --shadow-ink: rgba(28, 35, 32, 0.92);
+
+  --accent-primary: #C83B2B;
+  --accent-secondary: #1E5D40;
+  --accent-gold: #C98916;
+  --accent-primary-fg: #FFFDF8;
+  --accent-secondary-fg: #FFFDF8;
+
+  --dot-color: rgba(28, 35, 32, 0.065);
+  --grain-opacity: 0.045;
+  --timer-urgent: #D93829;
+}
+
+/* Christmas Dark Projection Mode — Warm Deep Pine Ink */
+.dark {
+  --bg-paper: #0F201A;
+  --bg-card: #162C24;
+  --bg-elevated: #1E3930;
+  --bg-subtle: #25453A;
+  --ink: #F5EFE2;
+  --ink-muted: #A9B9B1;
+  --border-ink: #EBDDC2;
+  --shadow-ink: rgba(4, 11, 8, 0.88);
+
+  --accent-primary: #E65545;
+  --accent-secondary: #37A06E;
+  --accent-gold: #F2BD4B;
+  --accent-primary-fg: #FFFDF8;
+  --accent-secondary-fg: #0D1B16;
+
+  --dot-color: rgba(245, 239, 226, 0.06);
+  --grain-opacity: 0.04;
+  --timer-urgent: #FF6152;
+}
+
+/* Classic Light Paper Mode — Taiwan Print Editorial */
+[data-theme-pack="classic"] {
+  --bg-paper: #F7F2E7;
+  --bg-card: #FFFDF9;
+  --bg-elevated: #EDE5D4;
+  --bg-subtle: #E2D8C3;
+  --ink: #1A2229;
+  --ink-muted: #55626D;
+  --border-ink: #1A2229;
+  --shadow-ink: rgba(26, 34, 41, 0.92);
+
+  --accent-primary: #254D63;
+  --accent-secondary: #D4513B;
+  --accent-gold: #C7891A;
+  --accent-primary-fg: #FFFDF9;
+  --accent-secondary-fg: #FFFDF9;
+
+  --dot-color: rgba(26, 34, 41, 0.06);
+}
+
+/* Classic Dark Projection Mode — Deep Slate Ink */
+.dark[data-theme-pack="classic"] {
+  --bg-paper: #121A21;
+  --bg-card: #1A2630;
+  --bg-elevated: #22313E;
+  --bg-subtle: #2A3D4D;
+  --ink: #F2EEE6;
+  --ink-muted: #9CB0BF;
+  --border-ink: #E5DEC9;
+  --shadow-ink: rgba(3, 7, 11, 0.88);
+
+  --accent-primary: #4C94B8;
+  --accent-secondary: #EE6B54;
+  --accent-gold: #F0B642;
+  --accent-primary-fg: #0E151B;
+  --accent-secondary-fg: #FFFDF9;
+
+  --dot-color: rgba(242, 238, 230, 0.055);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  user-select: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Subtle Risograph Halftone Dot & Paper Grain Canvas */
+.riso-paper {
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(var(--dot-color) 1.35px, transparent 1.35px),
+    radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 22px 22px, 11px 11px;
+  background-position: 0 0, 11px 11px;
+}
+
+/* Risograph Hard-Offset Card & Interactive Buttons */
+.riso-card {
+  background-color: var(--bg-card);
+  border: 3px solid var(--border-ink);
+  box-shadow: 6px 6px 0px var(--shadow-ink);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.riso-panel {
+  background-color: var(--bg-card);
+  border: 3px solid var(--border-ink);
+  box-shadow: 5px 5px 0px var(--shadow-ink);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.riso-btn {
+  background-color: var(--bg-card);
+  color: var(--ink);
+  border: 2.5px solid var(--border-ink);
+  box-shadow: 3px 3px 0px var(--shadow-ink);
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.15s ease,
+              color 0.15s ease;
+  cursor: pointer;
+}
+
+.riso-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--shadow-ink);
+}
+
+.riso-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--shadow-ink);
+}
+
+.riso-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.riso-btn:focus-visible {
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.riso-btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+}
+
+.riso-btn-secondary {
+  background-color: var(--accent-secondary);
+  color: var(--accent-secondary-fg);
+}
+
+.riso-btn-active {
+  background-color: var(--ink);
+  color: var(--bg-card);
+}
+
+/* Festive Card Top Diagonal Stripes */
+.stripe-candy {
+  background: repeating-linear-gradient(
+    -45deg,
+    #C83B2B,
+    #C83B2B 10px,
+    #FFFDF8 10px,
+    #FFFDF8 20px
+  );
+}
+
+.dark .stripe-candy {
+  background: repeating-linear-gradient(
+    -45deg,
+    #E65545,
+    #E65545 10px,
+    #F5EFE2 10px,
+    #F5EFE2 20px
+  );
+}
+
+.stripe-pine-gold {
+  background: repeating-linear-gradient(
+    -45deg,
+    #1E5D40,
+    #1E5D40 10px,
+    #E2A933 10px,
+    #E2A933 20px
+  );
+}
+
+.dark .stripe-pine-gold {
+  background: repeating-linear-gradient(
+    -45deg,
+    #2C8C5E,
+    #2C8C5E 10px,
+    #F2BD4B 10px,
+    #F2BD4B 20px
+  );
+}
+
+.stripe-classic-blue {
+  background: repeating-linear-gradient(
+    -45deg,
+    #254D63,
+    #254D63 10px,
+    #EDE5D4 10px,
+    #EDE5D4 20px
+  );
+}
+
+.stripe-classic-ochre {
+  background: repeating-linear-gradient(
+    -45deg,
+    #D4513B,
+    #D4513B 10px,
+    #F0C66B 10px,
+    #F0C66B 20px
+  );
+}
+
+/* Animations */
+@keyframes cardDealPop {
+  0% {
+    transform: translateY(14px) scale(0.88);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-2px) scale(1.025);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-card-deal {
+  animation: cardDealPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes slotBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+
+.animate-slot-spin {
+  animation: slotBounce 0.14s ease-in-out infinite;
+}
+
+@keyframes revealSlideUp {
+  0% {
+    transform: translateY(10px) scale(0.97);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-reveal {
+  animation: revealSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes twinkleA {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+  50% { opacity: 0.42; filter: none; }
+}
+
+@keyframes twinkleB {
+  0%, 100% { opacity: 0.42; filter: none; }
+  50% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
+}
+
+.bulb-twinkle-a {
+  animation: twinkleA 2.2s ease-in-out infinite;
+}
+
+.bulb-twinkle-b {
+  animation: twinkleB 2.2s ease-in-out infinite;
+}
+
+@keyframes urgentPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.animate-urgent {
+  animation: urgentPulse 0.6s ease-in-out infinite;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-deal,
+  .animate-slot-spin,
+  .animate-reveal,
+  .bulb-twinkle-a,
+  .bulb-twinkle-b,
+  .animate-urgent {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

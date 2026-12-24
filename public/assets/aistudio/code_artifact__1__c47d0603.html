@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>注音聲符聯想挑戰 — 大螢幕派對簡報版</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RISOPRINT THEME (LIGHT / DARK PROJECTION MODES)
+       ========================================================================= */
+    :root {
+      --bg-paper: #F7F3EB;
+      --bg-card: #FFFDF8;
+      --bg-elevated: #EFE9DC;
+      --ink: #1D2321;
+      --ink-muted: #5C6661;
+      --riso-red: #D9483B;
+      --riso-green: #246B49;
+      --riso-gold: #D4911E;
+      --riso-blue: #2B4C59;
+      --border-ink: #1D2321;
+      --shadow-ink: rgba(29, 35, 33, 0.92);
+      --bonus-bg: #FFF7E0;
+      --bonus-border: #D4911E;
+      --dot-color: rgba(29, 35, 33, 0.06);
+    }
+
+    body.dark-mode {
+      --bg-paper: #121719;
+      --bg-card: #1C2427;
+      --bg-elevated: #242E32;
+      --ink: #F4EFE6;
+      --ink-muted: #9BA9A4;
+      --riso-red: #F05E50;
+      --riso-green: #3BB273;
+      --riso-gold: #F4B942;
+      --riso-blue: #5899B2;
+      --border-ink: #F4EFE6;
+      --shadow-ink: rgba(0, 0, 0, 0.75);
+      --bonus-bg: #2A2416;
+      --bonus-border: #F4B942;
+      --dot-color: rgba(244, 239, 230, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      user-select: none;
+    }
+
+    /* Subtle Risograph Halftone Dot Background */
+    .riso-bg {
+      background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    /* Hard Risograph Card & Button Shadows */
+    .riso-card {
+      background-color: var(--bg-card);
+      border: 3px solid var(--border-ink);
+      box-shadow: 6px 6px 0px var(--shadow-ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
+    }
+
+    .riso-btn {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border: 2.5px solid var(--border-ink);
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .riso-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+    }
+
+    .riso-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-ink);
+    }
+
+    .riso-btn-primary {
+      background-color: var(--riso-blue);
+      color: #FFFDF8;
+      border-color: var(--border-ink);
+    }
+
+    .riso-btn-bonus {
+      background: linear-gradient(135deg, #D9483B 0%, #D4911E 55%, #246B49 100%);
+      color: #FFFDF8;
+      border-color: var(--border-ink);
+    }
+
+    body.dark-mode .riso-btn-bonus {
+      background: linear-gradient(135deg, #E05244 0%, #E5A932 55%, #2E8B5B 100%);
+      color: #121719;
+    }
+
+    /* Bopomofo Giant Card Pop Animation */
+    @keyframes cardPop {
+      0% { transform: scale(0.82) translateY(14px); opacity: 0; }
+      65% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .animate-card-pop {
+      animation: cardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Answer Pill Reveal Animation */
+    @keyframes pillFadeIn {
+      0% { transform: translateY(8px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .animate-pill {
+      animation: pillFadeIn 0.26s ease-out forwards;
+    }
+
+    /* BONUS +2 Stamp Celebration Animation */
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+      40% { transform: scale(0.94) rotate(-6deg); opacity: 1; }
+      55% { transform: scale(1.04) rotate(-7deg); opacity: 1; }
+      82% { transform: scale(1) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1.08) rotate(-4deg); opacity: 0; }
+    }
+
+    .stamp-slam {
+      animation: stampSlam 1.85s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+    }
+
+    /* Custom Scrollbar for Drawer & Modal only */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--ink-muted);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="riso-bg flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- =========================================================================
+       TOP BAR: BRAND, LEVEL TABS, BONUS RULE STAMP & HOST UTILITIES
+       ========================================================================= -->
+  <header class="shrink-0 w-full px-4 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <!-- Left: Title & Level Selector -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div class="flex items-center gap-2 pr-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-black text-lg border-2 border-[var(--border-ink)] bg-[var(--riso-red)] text-[#FFFDF8] shadow-[2px_2px_0px_var(--shadow-ink)]">
+          注
+        </span>
+        <div class="leading-tight hidden md:block">
+          <div class="font-black text-base tracking-wide">注音聲符聯想挑戰</div>
+          <div class="text-[11px] font-bold text-[var(--ink-muted)]">大螢幕派對簡報版</div>
+        </div>
+      </div>
+
+      <!-- Level Pills -->
+      <nav id="levelTabs" class="flex items-center gap-1.5 flex-wrap" aria-label="難度層級">
+        <!-- Injected by JS -->
+      </nav>
+    </div>
+
+    <!-- Right: Persistent Bonus Rule Stamp + Utilities -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Persistent Bonus Rule Stamp Button -->
+      <button
+        id="bonusRuleBtn"
+        type="button"
+        title="點擊開啟大螢幕計分規則說明與自訂加分主題"
+        class="riso-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 bg-[var(--bonus-bg)] border-[var(--bonus-border)] text-[var(--ink)]"
+      >
+        <span id="bonusRuleSummary">🎄 聖誕主題 ／ ✨ 祝福語 ➜ 2 分</span>
+        <span class="hidden lg:inline text-[11px] font-bold opacity-75">（一般 1 分）</span>
+      </button>
+
+      <!-- Overview Drawer -->
+      <button id="drawerBtn" type="button" class="riso-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1" title="題庫總覽">
+        <span>📋</span><span class="hidden sm:inline">總覽</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="soundBtn" type="button" class="riso-btn w-9 h-9 rounded-xl flex items-center justify-center text-base" title="切換音效">
+        🔊
+      </button>
+
+      <!-- Dark/Light Projection Mode -->
+      <button id="themeBtn" type="button" class="riso-btn w-9 h-9 rounded-xl flex items-center justify-center text-base" title="切換深／淺色投影模式">
+        🌙
+      </button>
+
+      <!-- Fullscreen Toggle -->
+      <button id="fullscreenBtn" type="button" class="riso-btn w-9 h-9 rounded-xl flex items-center justify-center text-base" title="全螢幕投影 (F)">
+        ⛶
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN PRESENTATION STAGE (16:9 ZERO-SCROLL CENTERED)
+       ========================================================================= -->
+  <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-4 sm:px-8 py-2 flex flex-col items-center justify-center gap-4 relative z-10">
+
+    <!-- Top Metadata Row: Question Counter, Category Badge, Bonus Indicator, Random Length Selector -->
+    <div class="w-full flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="questionCounter" class="px-3.5 py-1 rounded-full text-sm sm:text-base font-black border-2 border-[var(--border-ink)] bg-[var(--bg-elevated)]">
+          第 1 / 8 題
+        </span>
+        <span id="categoryBadge" class="px-3.5 py-1 rounded-full text-sm sm:text-base font-bold border-2 border-[var(--border-ink)] bg-[var(--bg-card)] text-[var(--riso-blue)]">
+          🎄 聖誕與生活
+        </span>
+        <span id="bonusEasterEggBadge" class="hidden px-3 py-1 rounded-full text-xs sm:text-sm font-black border-2 border-[var(--bonus-border)] bg-[var(--bonus-bg)] text-[var(--riso-red)]">
+          ★ 本題含 2 分彩蛋
+        </span>
+      </div>
+
+      <!-- Random Mode Length Picker (Visible only in Random Mode) -->
+      <div id="randomLengthBar" class="hidden items-center gap-1.5">
+        <span class="text-xs sm:text-sm font-bold text-[var(--ink-muted)] mr-1">字數：</span>
+        <button data-rlen="2" class="rlen-btn riso-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-black">2字</button>
+        <button data-rlen="3" class="rlen-btn riso-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-black">3字</button>
+        <button data-rlen="4" class="rlen-btn riso-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-black">4字</button>
+        <button data-rlen="5" class="rlen-btn riso-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-black">5字</button>
+        <button data-rlen="6" class="rlen-btn riso-btn px-2.5 py-1 rounded-lg text-xs sm:text-sm font-black">6字</button>
+      </div>
+    </div>
+
+    <!-- GIANT BOPOMOFO CARDS STAGE -->
+    <section id="cardsContainer" class="w-full flex items-center justify-center gap-3 sm:gap-5 md:gap-6 my-1" aria-label="注音題目卡片">
+      <!-- Injected dynamically -->
+    </section>
+
+    <!-- HINT BANNER (Collapsible) -->
+    <div id="hintBox" class="hidden w-full max-w-4xl px-5 py-2.5 rounded-2xl border-2 border-dashed border-[var(--riso-blue)] bg-[var(--bg-elevated)] text-center animate-pill">
+      <span class="font-black text-[var(--riso-blue)] mr-2">💡 聯想提示：</span>
+      <span id="hintText" class="font-bold text-base sm:text-lg"></span>
+    </div>
+
+    <!-- ANSWER REVEAL STAGE -->
+    <section id="answerStage" class="w-full max-w-6xl min-h-[120px] sm:min-h-[150px] flex flex-col items-center justify-center">
+      <!-- Hidden State Prompt -->
+      <div id="answerPlaceholder" class="text-center py-4 px-6 rounded-2xl border-2 border-dashed border-[var(--ink-muted)]/40 text-[var(--ink-muted)]">
+        <div class="text-lg sm:text-xl font-bold">現場口頭搶答中！</div>
+        <div class="text-xs sm:text-sm mt-1">按下 <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--ink-muted)]/40 font-black">Space</kbd> 或點擊「揭曉參考答案」查看 1 分與 2 分詞彙</div>
+      </div>
+
+      <!-- Revealed Answers Container -->
+      <div id="answerRevealBox" class="hidden w-full riso-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-base sm:text-lg text-[var(--riso-blue)]">📖 參考答案</span>
+            <span id="answerCountBadge" class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-black bg-[var(--bg-elevated)] border border-[var(--border-ink)]">
+              共 10 個
+            </span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-[var(--ink-muted)] hidden sm:block">
+            現場創意答案只要聲符符合皆可給分！
+          </div>
+        </div>
+        <div id="answerPills" class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-2.5">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       VISUAL COUNTDOWN TIMER BAR (ABOVE DOCK)
+       ========================================================================= -->
+  <div class="shrink-0 w-full px-4 sm:px-8 pb-1.5 z-20">
+    <div class="max-w-7xl mx-auto flex items-center gap-3">
+      <div class="flex-1 h-3 rounded-full bg-[var(--bg-elevated)] border-2 border-[var(--border-ink)] overflow-hidden">
+        <div id="timerBarFill" class="h-full w-0 bg-[var(--riso-green)] transition-all duration-100 ease-linear"></div>
+      </div>
+      <div id="timerLabel" class="w-16 text-right font-black text-sm sm:text-base tabular-nums text-[var(--ink-muted)]">
+        待機
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       BOTTOM TABLET CONTROL DOCK
+       ========================================================================= -->
+  <footer class="shrink-0 w-full px-3 sm:px-6 pb-3.5 pt-1 z-20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <!-- Previous -->
+      <button id="prevBtn" type="button" class="riso-btn px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+        <span>◀</span><span class="hidden sm:inline">上一題</span>
+      </button>
+
+      <!-- Random Question -->
+      <button id="randomBtn" type="button" class="riso-btn px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5" title="隨機換題 (R)">
+        <span>🎲</span><span class="hidden md:inline">隨機</span>
+      </button>
+
+      <!-- Hint -->
+      <button id="hintBtn" type="button" class="riso-btn px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5" title="顯示提示 (H)">
+        <span>💡</span><span>提示</span>
+      </button>
+
+      <!-- Reveal / Hide Answer (Primary) -->
+      <button id="revealBtn" type="button" class="riso-btn riso-btn-primary px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-lg flex items-center gap-2" title="揭曉或隱藏參考答案 (Space / Enter)">
+        <span id="revealBtnIcon">👁️</span>
+        <span id="revealBtnText">揭曉答案</span>
+      </button>
+
+      <!-- Timer 15s / 30s -->
+      <div class="flex items-center gap-1.5">
+        <button id="timer15Btn" type="button" class="riso-btn px-3 py-2.5 sm:py-3 rounded-2xl font-black text-xs sm:text-sm" title="開始 15 秒倒數">
+          ⏱️ 15s
+        </button>
+        <button id="timer30Btn" type="button" class="riso-btn px-3 py-2.5 sm:py-3 rounded-2xl font-black text-xs sm:text-sm" title="開始 30 秒倒數">
+          30s
+        </button>
+      </div>
+
+      <!-- LIVE BONUS +2 CELEBRATION BUTTON -->
+      <button id="bonusEffectBtn" type="button" class="riso-btn riso-btn-bonus px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5" title="觸發現場 +2 分慶祝特效 (快捷鍵 2 或 B)">
+        <span>★</span><span>+2分特效</span>
+      </button>
+
+      <!-- Next -->
+      <button id="nextBtn" type="button" class="riso-btn px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+        <span class="hidden sm:inline">下一題</span><span>▶</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       BONUS +2 CELEBRATION OVERLAY (NON-BLOCKING)
+       ========================================================================= -->
+  <div id="celebrationOverlay" class="fixed inset-0 pointer-events-none z-50 hidden items-center justify-center overflow-hidden">
+    <canvas id="confettiCanvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div id="bonusStamp" class="relative px-10 py-6 rounded-3xl border-[6px] border-[#FFFDF8] bg-[var(--riso-red)] text-[#FFFDF8] shadow-[10px_10px_0px_rgba(0,0,0,0.45)] text-center">
+      <div class="text-xl sm:text-2xl font-black tracking-[0.25em] text-[#FFE082] mb-1">🎄 CHRISTMAS / BLESSING ✨</div>
+      <div class="text-5xl sm:text-7xl font-black tracking-wider drop-shadow-md">BONUS ＋2 分！</div>
+      <div class="text-base sm:text-xl font-bold mt-2 opacity-95">超棒聯想！主持人請記 2 分 🎉</div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCORING RULES & CUSTOM BONUS MODAL
+       ========================================================================= -->
+  <div id="rulesModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="riso-card w-full max-w-2xl rounded-3xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto custom-scroll">
+      <button id="closeRulesBtn" type="button" class="riso-btn absolute top-4 right-4 w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <span class="text-3xl">🏆</span>
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black">大螢幕計分規則說明</h2>
+          <p class="text-sm font-bold text-[var(--ink-muted)]">現場口頭搶答・主持人手動計分</p>
+        </div>
+      </div>
+
+      <!-- Score Tiers -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div class="p-4 rounded-2xl border-2 border-[var(--border-ink)] bg-[var(--bg-elevated)]">
+          <div class="text-xs font-black tracking-widest text-[var(--ink-muted)] mb-1">STANDARD</div>
+          <div class="text-2xl font-black text-[var(--riso-blue)] mb-2">一般詞彙 ＝ 1 分</div>
+          <p class="text-sm font-bold leading-relaxed text-[var(--ink-muted)]">
+            只要說出的繁體中文詞彙或短句，每個字的開頭注音（聲符）完全符合大螢幕題目，即可獲得 1 分！
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl border-[3px] border-[var(--bonus-border)] bg-[var(--bonus-bg)]">
+          <div class="text-xs font-black tracking-widest text-[var(--riso-red)] mb-1">DOUBLE BONUS</div>
+          <div class="text-2xl font-black text-[var(--riso-red)] mb-2">加分主題 ＝ 2 分</div>
+          <p class="text-sm font-bold leading-relaxed">
+            若聯想到的答案與下方啟用的加分主題相關，直接升級為 <span class="underline decoration-2">雙倍 2 分</span>！答對時主持人可按「★ +2分特效」慶祝！
+          </p>
+        </div>
+      </div>
+
+      <!-- Toggleable & Custom Bonus Topics -->
+      <div class="mb-6">
+        <div class="font-black text-base mb-3">🎯 本場啟用的 2 分加分主題（點擊切換）：</div>
+        <div id="bonusTopicsList" class="flex flex-wrap gap-2 mb-4">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Add Custom Bonus Keyword -->
+        <div class="flex gap-2">
+          <input
+            id="customTopicInput"
+            type="text"
+            maxlength="16"
+            placeholder="臨時新增自訂加分主題（例：🍕 美食、🏢 公司梗）"
+            class="flex-1 px-4 py-2.5 rounded-xl border-2 border-[var(--border-ink)] bg-[var(--bg-paper)] text-[var(--ink)] font-bold text-sm focus:outline-none"
+          />
+          <button id="addCustomTopicBtn" type="button" class="riso-btn riso-btn-primary px-4 py-2.5 rounded-xl font-black text-sm shrink-0">
+            ＋ 新增
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts Reference -->
+      <div class="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-ink)]/30 text-xs sm:text-sm font-bold text-[var(--ink-muted)] flex flex-wrap gap-x-4 gap-y-1.5">
+        <span>⌨️ 快捷鍵：</span>
+        <span><code>←/→</code> 上下題</span>
+        <span><code>Space/Enter</code> 揭曉答案</span>
+        <span><code>H</code> 提示</span>
+        <span><code>R</code> 隨機</span>
+        <span><code>2/B</code> +2分特效</span>
+        <span><code>F</code> 全螢幕</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       QUESTION OVERVIEW DRAWER
+       ========================================================================= -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs">
+    <aside id="drawerPanel" class="absolute right-0 top-0 h-full w-full max-w-md bg-[var(--bg-card)] border-l-[3px] border-[var(--border-ink)] shadow-2xl flex flex-col">
+      <div class="p-5 border-b-2 border-[var(--border-ink)] flex items-center justify-between">
+        <div>
+          <h3 id="drawerTitle" class="text-xl font-black">📋 題庫總覽</h3>
+          <p class="text-xs font-bold text-[var(--ink-muted)] mt-0.5">點擊任意題目立即跳轉・🎄✨ 代表含 2 分彩蛋</p>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="riso-btn w-9 h-9 rounded-xl font-black">✕</button>
+      </div>
+      <div id="drawerList" class="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scroll">
+        <!-- Injected by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT
+       ========================================================================= -->
+  <script>
+    /***************************************************************************
+     * 1. CURATED WORD BANK (LV.1 ~ LV.5)
+     * Every single character's initial Bopomofo (聲符 / 開頭韻母) is strictly
+     * verified 100% accurate for Taiwanese Traditional Chinese.
+     * bonus: 'christmas' | 'blessing' | 'both'
+     ***************************************************************************/
+    const WORD_BANK = {
+      1: [
+        {
+          initials: ['ㄕ', 'ㄉ'],
+          category: '聖誕與生活',
+          hint: '12 月最期待的節日，或是逛街買書的地方！',
+          answers: [
+            { text: '聖誕', bonus: 'christmas' },
+            { text: '商店' },
+            { text: '書店' },
+            { text: '世代' },
+            { text: '聲帶' },
+            { text: '深度' },
+            { text: '水電' },
+            { text: '濕度' },
+            { text: '善待', bonus: 'blessing' },
+            { text: '時代' },
+            { text: '師大' }
+          ]
+        },
+        {
+          initials: ['ㄎ', 'ㄌ'],
+          category: '心情與祝福',
+          hint: '每天都要保持的好心情，或是配炸雞必喝的飲料！',
+          answers: [
+            { text: '快樂', bonus: 'blessing' },
+            { text: '開朗', bonus: 'blessing' },
+            { text: '可樂' },
+            { text: '恐龍' },
+            { text: '考量' },
+            { text: '靠攏' },
+            { text: '苦力' },
+            { text: '抗老' },
+            { text: '口糧' },
+            { text: '咖哩' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄈ'],
+          category: '暖心祝福',
+          hint: '卡片上最常寫的心意，或是大家過年最想實現的願望！',
+          answers: [
+            { text: '祝福', bonus: 'blessing' },
+            { text: '致富', bonus: 'blessing' },
+            { text: '綻放', bonus: 'blessing' },
+            { text: '政府' },
+            { text: '支付' },
+            { text: '征服' },
+            { text: '脂肪' },
+            { text: '丈夫' },
+            { text: '制服' },
+            { text: '職分' }
+          ]
+        },
+        {
+          initials: ['ㄒ', 'ㄈ'],
+          category: '情感與生活',
+          hint: '一種溫暖美好的感受，或是寄信時會用到的東西。',
+          answers: [
+            { text: '幸福', bonus: 'blessing' },
+            { text: '相逢', bonus: 'blessing' },
+            { text: '消費' },
+            { text: '修復' },
+            { text: '學費' },
+            { text: '西服' },
+            { text: '消防' },
+            { text: '信封' },
+            { text: '懸浮' },
+            { text: '想法' }
+          ]
+        },
+        {
+          initials: ['ㄆ', 'ㄢ'],
+          category: '平安祝福',
+          hint: '最經典的兩字祝福語，也是偵探最喜歡做的事！',
+          answers: [
+            { text: '平安', bonus: 'blessing' },
+            { text: '普安', bonus: 'blessing' },
+            { text: '破案' },
+            { text: '拍案' },
+            { text: '排案' },
+            { text: '聘案' },
+            { text: '評案' },
+            { text: '盤案' },
+            { text: '偏安' },
+            { text: '培安' }
+          ]
+        },
+        {
+          initials: ['ㄌ', 'ㄨ'],
+          category: '聖誕驚喜',
+          hint: '拆開包裝紙時最期待的東西，或是台灣夜市必吃小吃！',
+          answers: [
+            { text: '禮物', bonus: 'christmas' },
+            { text: '滷味' },
+            { text: '論文' },
+            { text: '老屋' },
+            { text: '練舞' },
+            { text: '另外' },
+            { text: '領悟' },
+            { text: '來往' },
+            { text: '落伍' },
+            { text: '攔網' }
+          ]
+        },
+        {
+          initials: ['ㄋ', 'ㄏ'],
+          category: '日常問候',
+          hint: '見面第一句話，或是冬天的溫暖感覺！',
+          answers: [
+            { text: '你好', bonus: 'blessing' },
+            { text: '暖和', bonus: 'blessing' },
+            { text: '女孩' },
+            { text: '男孩' },
+            { text: '內行' },
+            { text: '吶喊' },
+            { text: '南海' },
+            { text: '惱火' },
+            { text: '年貨' },
+            { text: '腦海' }
+          ]
+        },
+        {
+          initials: ['ㄕ', 'ㄐ'],
+          category: '科技與生活',
+          hint: '現代人每天離不開的 3C 產品，或是珍貴的光陰。',
+          answers: [
+            { text: '時間' },
+            { text: '世界' },
+            { text: '手機' },
+            { text: '設計' },
+            { text: '暑假' },
+            { text: '世紀' },
+            { text: '實際' },
+            { text: '視覺' },
+            { text: '數據' },
+            { text: '社交' }
+          ]
+        }
+      ],
+      2: [
+        {
+          initials: ['ㄕ', 'ㄉ', 'ㄕ'],
+          category: '聖誕必備',
+          hint: '上面掛滿彩燈與星星的綠色主角！',
+          answers: [
+            { text: '聖誕樹', bonus: 'christmas' },
+            { text: '手動式' },
+            { text: '水電師' },
+            { text: '試膽室' },
+            { text: '雙單身' },
+            { text: '時代史' },
+            { text: '深度賞' },
+            { text: '收到書' },
+            { text: '師大生' }
+          ]
+        },
+        {
+          initials: ['ㄆ', 'ㄢ', 'ㄧ'],
+          category: '聖誕前夕',
+          hint: '12 月 24 日的浪漫夜晚！',
+          answers: [
+            { text: '平安夜', bonus: 'christmas' },
+            { text: '平安印', bonus: 'blessing' },
+            { text: '破案疑' },
+            { text: '拍案意' },
+            { text: '評案議' },
+            { text: '普安儀' },
+            { text: '偏安游' },
+            { text: '排案頁' },
+            { text: '聘案音' }
+          ]
+        },
+        {
+          initials: ['ㄎ', 'ㄒ', 'ㄍ'],
+          category: '快樂與日常',
+          hint: '能帶給大家歡笑的人，也是一種好吃的堅果！',
+          answers: [
+            { text: '開心果', bonus: 'blessing' },
+            { text: '寬心過', bonus: 'blessing' },
+            { text: '科學館' },
+            { text: '快訊稿' },
+            { text: '考選官' },
+            { text: '空心管' },
+            { text: '苦行功' },
+            { text: '看戲歌' },
+            { text: '狂想國' },
+            { text: '烤箱鍋' }
+          ]
+        },
+        {
+          initials: ['ㄒ', 'ㄒ', 'ㄋ'],
+          category: '禮貌感謝',
+          hint: '表達感謝最真誠的三個字，或是童話裡的角色！',
+          answers: [
+            { text: '謝謝你', bonus: 'blessing' },
+            { text: '信心暖', bonus: 'blessing' },
+            { text: '小仙女' },
+            { text: '小心呢' },
+            { text: '新鮮奶' },
+            { text: '學習年' },
+            { text: '休息呢' },
+            { text: '細心念' }
+          ]
+        },
+        {
+          initials: ['ㄒ', 'ㄙ', 'ㄐ'],
+          category: '台灣宵夜',
+          hint: '台灣夜市人氣第一名的炸物美食！',
+          answers: [
+            { text: '鹹酥雞' },
+            { text: '小司機' },
+            { text: '新四季' },
+            { text: '小三角' },
+            { text: '修鎖匠' },
+            { text: '寫速記' },
+            { text: '鮮筍雞' },
+            { text: '校賽季' },
+            { text: '像素機' }
+          ]
+        },
+        {
+          initials: ['ㄐ', 'ㄉ', 'ㄍ'],
+          category: '台灣點心',
+          hint: '街邊香噴噴、熱呼呼的可愛造型小點心！',
+          answers: [
+            { text: '雞蛋糕' },
+            { text: '舊帝國' },
+            { text: '簡單過' },
+            { text: '經典歌' },
+            { text: '角度高' },
+            { text: '進度趕' },
+            { text: '交點高' },
+            { text: '街道廣' }
+          ]
+        },
+        {
+          initials: ['ㄅ', 'ㄑ', 'ㄌ'],
+          category: '人氣甜點',
+          hint: '不管夏天還是冬天都讓人融化的冰涼甜點！',
+          answers: [
+            { text: '冰淇淋' },
+            { text: '不起來' },
+            { text: '補氣力' },
+            { text: '搬遷了' },
+            { text: '表情亮' },
+            { text: '棒球類' },
+            { text: '百千裡' },
+            { text: '不全力' }
+          ]
+        }
+      ],
+      3: [
+        {
+          initials: ['ㄕ', 'ㄉ', 'ㄎ', 'ㄌ'],
+          category: '聖誕必說',
+          hint: '今天見面最該大聲說出的四個字！',
+          answers: [
+            { text: '聖誕快樂', bonus: 'both' },
+            { text: '深度開朗', bonus: 'blessing' },
+            { text: '適當考量' },
+            { text: '收到可樂' },
+            { text: '商店客流' },
+            { text: '時代傀儡' },
+            { text: '善待苦力' },
+            { text: '師大恐龍' }
+          ]
+        },
+        {
+          initials: ['ㄆ', 'ㄢ', 'ㄒ', 'ㄌ'],
+          category: '溫馨祝福',
+          hint: '聖誕卡片上最常出現的四字暖心祝福！',
+          answers: [
+            { text: '平安喜樂', bonus: 'blessing' },
+            { text: '普安祥龍', bonus: 'blessing' },
+            { text: '平安下來', bonus: 'blessing' },
+            { text: '破案效率' },
+            { text: '拍案響亮' },
+            { text: '偏安小樓' },
+            { text: '排案細流' },
+            { text: '評案心力' }
+          ]
+        },
+        {
+          initials: ['ㄐ', 'ㄏ', 'ㄌ', 'ㄨ'],
+          category: '聖誕派對',
+          hint: '聖誕節跟朋友聚會最刺激、最怕抽到地獄級的活動！',
+          answers: [
+            { text: '交換禮物', bonus: 'christmas' },
+            { text: '計畫落伍' },
+            { text: '機會來往' },
+            { text: '結合老屋' },
+            { text: '精華論文' },
+            { text: '聚會練舞' },
+            { text: '幾何滷味' },
+            { text: '驚呼領悟' }
+          ]
+        },
+        {
+          initials: ['ㄒ', 'ㄒ', 'ㄕ', 'ㄔ'],
+          category: '萬用祝福',
+          hint: '願望通通實現的四字吉祥話！',
+          answers: [
+            { text: '心想事成', bonus: 'blessing' },
+            { text: '細心審查' },
+            { text: '新鮮熟成' },
+            { text: '小心駛船' },
+            { text: '學習市場' },
+            { text: '先行市場' },
+            { text: '小心上車' },
+            { text: '休息時常' },
+            { text: '訊息上傳' }
+          ]
+        },
+        {
+          initials: ['ㄊ', 'ㄊ', 'ㄎ', 'ㄒ'],
+          category: '日常祝福',
+          hint: '希望你每一天都笑口常開！',
+          answers: [
+            { text: '天天開心', bonus: 'blessing' },
+            { text: '天天寬心', bonus: 'blessing' },
+            { text: '偷偷看戲' },
+            { text: '團體科學' },
+            { text: '談吐可信' },
+            { text: '甜甜烤箱' },
+            { text: '跳跳狂想' },
+            { text: '抬頭看星' }
+          ]
+        },
+        {
+          initials: ['ㄕ', 'ㄊ', 'ㄐ', 'ㄎ'],
+          category: '健康祝福',
+          hint: '比財富更重要的四字祝福！',
+          answers: [
+            { text: '身體健康', bonus: 'blessing' },
+            { text: '實體金庫' },
+            { text: '生態景況' },
+            { text: '試題解開' },
+            { text: '順途進庫' },
+            { text: '沙灘見客' },
+            { text: '薯條加烤' },
+            { text: '水桶淨空' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄓ', 'ㄋ', 'ㄔ'],
+          category: '台灣飲品',
+          hint: '紅遍全世界的台灣國民手搖飲！',
+          answers: [
+            { text: '珍珠奶茶' },
+            { text: '專注奶茶' },
+            { text: '煮著奶茶' },
+            { text: '紙張耐潮' },
+            { text: '站著唸出' },
+            { text: '照著唸出' },
+            { text: '掌中暖茶' },
+            { text: '真正能吃' },
+            { text: '陣陣暖潮' }
+          ]
+        }
+      ],
+      4: [
+        {
+          initials: ['ㄕ', 'ㄉ', 'ㄌ', 'ㄍ', 'ㄍ'],
+          category: '聖誕主角',
+          hint: '穿著紅衣服、留著白鬍子、半夜爬煙囪送禮物的神秘人物！',
+          answers: [
+            { text: '聖誕老公公', bonus: 'christmas' },
+            { text: '收到藍高跟' },
+            { text: '商店裡逛逛' },
+            { text: '深度聊古歌' },
+            { text: '師大路逛逛' },
+            { text: '善待老哥哥' },
+            { text: '時代裡高歌' },
+            { text: '水電來趕工' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄋ', 'ㄎ', 'ㄒ', 'ㄛ'],
+          category: '親切祝福',
+          hint: '加上台灣人最愛的語助詞「喔」的暖心祝福！',
+          answers: [
+            { text: '祝你開心喔', bonus: 'blessing' },
+            { text: '祝你寬心喔', bonus: 'blessing' },
+            { text: '祝你考選喔' },
+            { text: '祝你狂想喔' },
+            { text: '找你看戲喔' },
+            { text: '找你科學喔' },
+            { text: '照你開箱喔' },
+            { text: '準你快休喔' }
+          ]
+        },
+        {
+          initials: ['ㄒ', 'ㄒ', 'ㄋ', 'ㄅ', 'ㄇ'],
+          category: '暖心感謝',
+          hint: '有人伸出援手時，一定要說的五個字！',
+          answers: [
+            { text: '謝謝你幫忙', bonus: 'blessing' },
+            { text: '謝謝你保密', bonus: 'blessing' },
+            { text: '謝謝你報名', bonus: 'blessing' },
+            { text: '小心你白忙' },
+            { text: '細心你幫忙' },
+            { text: '相信你本命' },
+            { text: '寫信你別悶' },
+            { text: '學習你筆墨' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄓ', 'ㄒ', 'ㄋ', 'ㄔ'],
+          category: '台灣必喝',
+          hint: '比一般奶茶更濃醇香的升級版手搖飲！',
+          answers: [
+            { text: '珍珠鮮奶茶' },
+            { text: '煮著鮮奶茶' },
+            { text: '專注吸奶茶' },
+            { text: '掌中香暖茶' },
+            { text: '真正香濃茶' },
+            { text: '站著享奶茶' },
+            { text: '照著學釀茶' },
+            { text: '陣陣香奶茶' }
+          ]
+        },
+        {
+          initials: ['ㄐ', 'ㄊ', 'ㄊ', 'ㄑ', 'ㄏ'],
+          category: '日常對話',
+          hint: '適合出門郊遊或開場白的一句話！',
+          answers: [
+            { text: '今天天氣好', bonus: 'blessing' },
+            { text: '家庭聽曲好' },
+            { text: '街頭聽曲好' },
+            { text: '今天太巧合' },
+            { text: '交通通橋好' },
+            { text: '鏡頭調巧好' },
+            { text: '吉他彈琴好' },
+            { text: '講台談情好' }
+          ]
+        }
+      ],
+      5: [
+        {
+          initials: ['ㄓ', 'ㄋ', 'ㄕ', 'ㄉ', 'ㄎ', 'ㄌ'],
+          category: '聖誕壓軸',
+          hint: '送給全場每一個人的最棒六字聖誕祝福！',
+          answers: [
+            { text: '祝你聖誕快樂', bonus: 'both' },
+            { text: '準你聖誕狂樂', bonus: 'christmas' },
+            { text: '祝你深度開朗', bonus: 'blessing' },
+            { text: '祝你收到可樂', bonus: 'blessing' },
+            { text: '祝你時代開朗', bonus: 'blessing' },
+            { text: '找你商店看藍' },
+            { text: '找你師大看龍' },
+            { text: '照你適當考量' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄋ', 'ㄊ', 'ㄊ', 'ㄎ', 'ㄒ'],
+          category: '暖心祝福',
+          hint: '每天都要保持好心情的六字祝福句！',
+          answers: [
+            { text: '祝你天天開心', bonus: 'blessing' },
+            { text: '祝你天天寬心', bonus: 'blessing' },
+            { text: '祝你抬頭看星', bonus: 'blessing' },
+            { text: '祝你甜甜開箱', bonus: 'blessing' },
+            { text: '找你偷偷看戲' },
+            { text: '找你團體科學' },
+            { text: '照你談吐可信' },
+            { text: '準你跳跳狂想' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄋ', 'ㄒ', 'ㄒ', 'ㄕ', 'ㄔ'],
+          category: '萬用祝福',
+          hint: '祝福大家所有夢想都成真的六字金句！',
+          answers: [
+            { text: '祝你心想事成', bonus: 'blessing' },
+            { text: '祝你學習順暢', bonus: 'blessing' },
+            { text: '祝你細心審查' },
+            { text: '祝你小心上車' },
+            { text: '祝你新鮮熟成' },
+            { text: '找你小心駛船' },
+            { text: '照你訊息上傳' },
+            { text: '準你休息時常' }
+          ]
+        },
+        {
+          initials: ['ㄓ', 'ㄋ', 'ㄕ', 'ㄖ', 'ㄎ', 'ㄌ'],
+          category: '壽星祝福',
+          hint: '切蛋糕前大家一定會齊聲合唱的一句話！',
+          answers: [
+            { text: '祝你生日快樂', bonus: 'blessing' },
+            { text: '祝你生日開朗', bonus: 'blessing' },
+            { text: '祝你十日快樂', bonus: 'blessing' },
+            { text: '祝你雙人快樂', bonus: 'blessing' },
+            { text: '祝你善人靠攏', bonus: 'blessing' },
+            { text: '找你熟人考量' },
+            { text: '照你收入可樂' },
+            { text: '準你詩人狂樂' }
+          ]
+        },
+        {
+          initials: ['ㄇ', 'ㄊ', 'ㄧ', 'ㄑ', 'ㄔ', 'ㄈ'],
+          category: '日常邀約',
+          hint: '約同事或好朋友聚餐最常用的一句話！',
+          answers: [
+            { text: '明天一起吃飯' },
+            { text: '每天一起吃飯' },
+            { text: '明天一起出發' },
+            { text: '明天一起吹風' },
+            { text: '明天一起出訪' },
+            { text: '明天一起茶飯' },
+            { text: '明天一起重逢', bonus: 'blessing' },
+            { text: '明天一起超瘋' }
+          ]
+        }
+      ]
+    };
+
+    // High-frequency friendly Bopomofo initials for Pure Random Mode
+    const RANDOM_INITIALS_POOL = [
+      'ㄅ','ㄆ','ㄇ','ㄈ','ㄉ','ㄊ','ㄋ','ㄌ','ㄍ','ㄎ','ㄏ',
+      'ㄐ','ㄑ','ㄒ','ㄓ','ㄔ','ㄕ','ㄖ','ㄗ','ㄘ','ㄙ','ㄧ','ㄨ','ㄩ'
+    ];
+
+    /***************************************************************************
+     * 2. APPLICATION STATE
+     ***************************************************************************/
+    const state = {
+      level: 1, // 1..5 or 'random'
+      index: 0,
+      randomLength: 3,
+      randomInitials: ['ㄕ', 'ㄉ', 'ㄎ'],
+      revealed: false,
+      hintVisible: false,
+      soundOn: true,
+      darkMode: false,
+      timerTotal: 0,
+      timerLeft: 0,
+      timerInterval: null,
+      bonusTopics: [
+        { id: 'christmas', label: '🎄 聖誕主題', active: true, locked: false },
+        { id: 'blessing', label: '✨ 祝福語', active: true, locked: false }
+      ]
+    };
+
+    /***************************************************************************
+     * 3. WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO URLS)
+     ***************************************************************************/
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = 'triangle', gainVal = 0.12, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAt

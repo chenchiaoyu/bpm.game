@@ -1,0 +1,6 @@
+{
+  "name": "注音聲符聯想挑戰 — 大螢幕聖誕派對簡報版",
+  "description": "專為平板操作與大螢幕投影設計的台灣孔版印刷風注音聲符聯想派對簡報小遊戲，內建聖誕祝福與經典雙題庫、五個難度與純隨機拉霸模式、倒數計時與合成聖誕音效。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
