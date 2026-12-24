@@ -60,12 +60,20 @@ import {
 
 const PLAYERS_STORAGE_KEY = 'bopomofo-party-players-v1';
 
+const DEMO_PLAYERS: Player[] = [
+  { id: 'demo-1', name: '小明', score: 0 },
+  { id: 'demo-2', name: '小美', score: 0 },
+  { id: 'demo-3', name: '阿傑', score: 0 },
+  { id: 'demo-4', name: '怡君', score: 0 },
+  { id: 'demo-5', name: '冠宇', score: 0 },
+];
+
 function loadSavedPlayers(): Player[] {
   try {
     const raw = window.localStorage.getItem(PLAYERS_STORAGE_KEY);
-    if (!raw) return [];
+    if (raw === null) return DEMO_PLAYERS;
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) return DEMO_PLAYERS;
     return parsed
       .filter(
         (item): item is Player =>
@@ -76,7 +84,7 @@ function loadSavedPlayers(): Player[] {
       )
       .slice(0, MAX_PLAYERS);
   } catch {
-    return [];
+    return DEMO_PLAYERS;
   }
 }
 

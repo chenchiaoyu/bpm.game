@@ -230,6 +230,13 @@ export const ScoreboardPanel: React.FC<ScoreboardPanelProps> = ({
               <p className="text-xs font-bold mt-1 leading-relaxed">
                 在上方輸入名字即可建立計分名單（最多 20 位）。依題目字數給 {basePoints} 分，答出聖誕相關詞彙直接點「🎄+{xmasBonusPoints}」額外加 1 分！
               </p>
+              <button
+                type="button"
+                onClick={() => onAddPlayers('小明、小美、阿傑、怡君、冠宇')}
+                className="riso-btn riso-btn-secondary mt-4 h-9 px-4 rounded-xl text-xs font-black whitespace-nowrap"
+              >
+                ✨ 載入示範名單（5 位）
+              </button>
             </div>
           ) : (
             players.map((player, index) => {
